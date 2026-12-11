@@ -16,7 +16,7 @@
       en: "Counts titles classified as photocatalysis or light-driven treatment, including CO₂ photoreduction and photoelectrocatalysis."
     },
     thermal: {
-      ko: "제목에서 열촉매 또는 열 구동 산화가 확인된 논문입니다. 구축 중인 줄 가열 장치는 이 편수에 포함되지 않습니다.",
+      ko: "제목에서 열촉매 또는 열 구동 산화가 확인된 논문입니다. 구축 중인 줄 히팅 장치는 이 편수에 포함되지 않습니다.",
       en: "Counts titles identifying thermal catalysis or thermally driven oxidation. The Joule-heating apparatus under development is separate from this publication count."
     },
     carbon: {

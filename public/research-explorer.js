@@ -1,10 +1,10 @@
 (() => {
   const escape = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const actionNames = {
-    adsorption:["기공 속 흡착","Pore adsorption"],photo:["광촉매 산화","Photocatalytic oxidation"],
+    adsorption:["기공 속 흡착","Pore adsorption"],reactive:["반응성 흡착 → 촉매 산화","Reactive adsorption → catalytic oxidation"],photo:["광촉매 산화","Photocatalytic oxidation"],
     thermal:["열촉매 산화","Thermocatalytic oxidation"],methanation:["CO₂ 메탄화","CO₂ methanation"],co2rr:["CO₂ 전기환원","Electrochemical CO₂ reduction"]
   };
-  const actions={materials:["adsorption","photo"],adsorption:["adsorption","thermal"],photo:["photo","co2rr"],
+  const actions={materials:["adsorption","photo"],adsorption:["reactive","thermal"],photo:["photo","co2rr"],
     thermal:["thermal","methanation"],carbon:["adsorption","co2rr","methanation"]};
   function view({selected,lang,topics,methods,byNumber}) {
     const t=(a,b)=>lang==="ko"?a:b;

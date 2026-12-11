@@ -28,11 +28,23 @@
     net: bl("전체 반응식", "Overall reaction"), half: bl("음극 반쪽 반응", "Cathode half-reaction"),
     phase: bl("상태 변화", "Change of state"), unavailable: bl("선택한 단계의 반응 설명과 반응식은 아래에서 확인할 수 있습니다.", "The reaction description and equation for this stage appear below."),
     site: bl("흡착 자리", "Adsorption site"), active: bl("활성점", "Active site"),
-    photon: bl("빛", "Light"), heat: bl("열", "Heat"), current: bl("줄 가열", "Joule heating"),
+    photon: bl("빛", "Light"), heat: bl("열", "Heat"), current: bl("줄 히팅", "Joule heating"),
     electrons: bl("전자", "Electrons"), see: bl("연구 자료", "Research reference")
   };
 
   const modes = {
+    reactive: {
+      materials: ["mnCarbon"], feeds: ["formaldehyde", "toluene"],
+      steps: [bl("기체 유입", "Gas feed"), bl("반응성 흡착", "Reactive adsorption"),
+        bl("촉매 산화", "Catalytic oxidation"), bl("생성물 탈착", "Product release")],
+      notes: [
+        bl("공기 중 유기 분자가 MnO₂–활성탄 복합체의 기공 입구로 접근합니다.", "An airborne organic molecule approaches a pore in the MnO₂–activated carbon composite."),
+        bl("유기 분자가 기공 표면에 머물고, 산화물 근처의 반응 자리에 결합합니다. 반응식의 *는 표면 자리를 뜻합니다.", "The organic molecule is retained in the pore and binds at a reactive site near the oxide. An asterisk denotes a surface site."),
+        bl("흡착된 유기종이 MnO₂ 표면에서 산소와 반응합니다. 온도가 올라가면 완전 산화가 촉진됩니다.", "The adsorbed organic species reacts with oxygen on MnO₂. Heating promotes complete oxidation."),
+        bl("완전 산화로 만들어진 CO₂와 H₂O가 표면을 떠납니다.", "CO₂ and H₂O formed by complete oxidation leave the surface.")
+      ],
+      source: "https://doi.org/10.1016/j.scitotenv.2024.172137"
+    },
     adsorption: {
       materials: ["mof", "carbon", "cof"], feeds: ["toluene", "formaldehyde", "co2"],
       steps: [bl("유입", "Feed"), bl("기공 진입", "Pore entry"), bl("자리 접근", "Site approach"), bl("흡착", "Adsorption")],
@@ -81,10 +93,11 @@
   };
 
   const materialNames = {
+    mnCarbon: bl("이산화망간–활성탄 복합체", "MnO₂–activated carbon composite"),
     mof: bl("금속–유기 골격체 · MOF", "Metal–organic framework · MOF"),
     carbon: bl("다공성 탄소", "Porous carbon"), cof: bl("공유결합 유기 골격체 · COF", "Covalent organic framework · COF"),
     heterojunction: bl("반도체 이종접합", "Semiconductor heterojunction"), oxide: bl("단일 산화물 반도체", "Single oxide semiconductor"),
-    supported: bl("산화물 담지 금속", "Oxide-supported metal"), joule: bl("전도성 지지체 · 줄 가열", "Conductive support · Joule heating"),
+    supported: bl("산화물 담지 금속", "Oxide-supported metal"), joule: bl("전도성 지지체 · 줄 히팅", "Conductive support · Joule heating"),
     silver: bl("은 전극 · Ag", "Silver electrode · Ag"), copper: bl("구리 전극 · Cu", "Copper electrode · Cu")
   };
   const moleculeNames = {
@@ -117,7 +130,8 @@
     graphite: ["#abd3d2", "#536f73", "#283c45"], cof: ["#f2efc5", "#b5c28b", "#597b65"],
     partner: ["#e6efc6", "#afcc86", "#587c54"], oxygen: ["#e9bdab", "#b77e6e", "#714e4b"],
     oxide: ["#cfebee", "#84a9b4", "#466670"], ag: ["#f5f7ff", "#b2c2ce", "#576e83"],
-    cu: ["#fff0cf", "#df9e6b", "#925b41"], ni: ["#f6f6d7", "#b8c79b", "#697e66"]
+    cu: ["#fff0cf", "#df9e6b", "#925b41"], ni: ["#f6f6d7", "#b8c79b", "#697e66"],
+    mn: ["#efe0ff", "#bc9bdd", "#615078"]
   };
 
   function solidModel() { return { atoms: [], bonds: [] }; }
@@ -221,6 +235,7 @@
     };
   }
   function forms(mode, material) {
+    if (mode==="reactive") return {entrance:[-.89,-.14,.48], site:[.34,.12,.36]};
     if (mode==="adsorption") {
       if (material==="mof") return {site:[.56,-.69,.38], entrance:[-.74,.12,1.07]};
       if (material==="cof") return {site:[.75,-.64,.15], entrance:[.21,.35,.30]};
@@ -234,6 +249,7 @@
     const shape=forms(mode,material), site=shape.site;
     const objects=[], marks=[], lines=[], cues=[];
     const ads=mode==="adsorption";
+    const reactive=mode==="reactive";
     const clip=mode==="co2rr";
     const start=[-2.23,.85,.60];
     const arc=(a,b,v,height) => {
@@ -257,11 +273,19 @@
       return {objects,marks,lines,cues};
     }
     const arrive=smooth(t,.005,.39);
-    const primary=arc(start,site,arrive,.32);
+    const primary=reactive
+      ? arc(arc(start,shape.entrance,smooth(t,.01,.20),.18),site,smooth(t,.20,.35),.08)
+      : arc(start,site,arrive,.32);
     const reacted=smooth(t,.62,.795);
     molecule(feed,primary,1.25,1-reacted,-.27+.21*arrive,formula[feed]);
     cues.push({kind:"focus",p:primary,r:feed==="toluene"?.85:.49,a:.31*(1-reacted)});
     cues.push({kind:"target",p:site,r:.34,a:0.42*(1-smooth(t,.62,.88))});
+    if (reactive) {
+      const surfaceO=[.49,-.02,.33];
+      const binding=smooth(t,.26,.35)*(1-smooth(t,.64,.80));
+      lines.push({points:[primary,surfaceO],a:.92*binding,color:"#d5f26a",dash:true});
+      if(t>.27 && t<.81) marks.push({p:surfaceO,label:"MnO₂",side:1,offset:.42});
+    }
     const active = smooth(t,.38,.58)*(1-smooth(t,.74,.9));
     if (active>.01) {
       if (mode==="photo") {
@@ -277,6 +301,8 @@
         const q=smooth(t,.44,.72), split=material==="heterojunction";
         cues.push({kind:"charge",p:arc([.02,-.15,.35],[split?1.10:.62,.02,.44],q,.12),symbol:"e⁻",a:active,color:"#87dff5"});
         cues.push({kind:"charge",p:arc([.02,-.15,.35],[split?-1.00:-.54,.04,.48],q,.18),symbol:"h⁺",a:active,color:"#ffe5a0"});
+      } else if (reactive) {
+        cues.push({kind:"target",p:site,r:.52,a:.78*active});
       } else if (!clip) {
         cues.push({kind:"thermal",p:[.35,-.36,.28],r:1.58,a:active});
         if (material==="joule") {
@@ -305,8 +331,9 @@
       const many=count>5;
       const from=many?[.55+.79*(k%3),1.03+.43*Math.floor(k/3),-.56+.28*((k+1)%3)]:[1.8+.55*Math.cos(a),.69+.28*Math.sin(a)+.13*(k%3),-.72+.44*Math.sin(a)];
       const dest=many?[site[0]-1.05+(k%3)*1.02,site[1]+.12+.09*(k%2),-.62+Math.floor(k/3)*.70]:add(site,[.43*Math.cos(a),.12+.06*(k%2),.42*Math.sin(a)]);
-      const p=arc(from,dest,smooth(t,.06+k*.013,.53+k*.013),.19);
-      const displayTag=k===0 && (t<.45 || clip&&t<.55);
+      const arrival=reactive?smooth(t,.43+k*.005,.61+k*.005):smooth(t,.06+k*.013,.53+k*.013);
+      const p=arc(from,dest,arrival,.19);
+      const displayTag=k===0 && (t<(reactive?.65:.45) || clip&&t<.55);
       const splitH=mode==="methanation"?smooth(t,.36,.56):0;
       molecule(reagent,p,count>3?.80:.99,supply*(1-splitH),.45+k*.54,null);
       if(splitH>0) {
@@ -508,7 +535,16 @@
   function buildSolid(mode, material) {
     if (material === "mof") return framework();
     const model = solidModel();
-    if (material === "carbon" || material === "cof") {
+    if (material === "mnCarbon") {
+      for (const height of [-.91,-.57]) hexSheet(model,height,.27,false,true,0);
+      for (const [x,z] of [[.18,.02],[.69,.04],[.45,.44]]) {
+        const metal=atom(model,[x,-.30,z],.17,"mn");
+        const upper=atom(model,[x+.04,-.02,z-.11],.11,"o");
+        const lower=atom(model,[x-.14,-.48,z+.14],.11,"o");
+        bond(model,metal,upper,.032,"#b09aae");
+        bond(model,metal,lower,.032,"#b09aae");
+      }
+    } else if (material === "carbon" || material === "cof") {
       const cof = material === "cof";
       for (let layer = 0; layer < (cof ? 2 : 3); layer++)
         hexSheet(model, -1.1 + layer*(cof ? 0.57 : 0.37), cof ? 0.61 : 0.24, cof, !cof, cof ? 0.03*layer : 0.07*(layer%2));
@@ -611,7 +647,9 @@
     const plus=button("aqs-cam-btn","zoomIn",tr("zoomIn")),minus=button("aqs-cam-btn","zoomOut",tr("zoomOut")),reset=button("aqs-cam-btn","reset",tr("reset"));
     camTools.append(minus,plus,reset);view.append(camTools);
     const legend=make("div","aqs-legend");
-    [["C","c"],["O","o"],["H","h"]].forEach(([label,k])=>{
+    const elements=[["C","c"],["O","o"],["H","h"]];
+    if (mode==="reactive") elements.push(["Mn","mn"]);
+    elements.forEach(([label,k])=>{
       const item=make("span","aqs-element"),swatch=make("i","");swatch.style.backgroundColor=colors[k][1];item.append(swatch,make("span","",label));legend.append(item);
     });
     view.append(legend);
@@ -627,7 +665,8 @@
     const detail=make("div","aqs-detail");
     const stepText=make("p","aqs-step-text");stepText.setAttribute("aria-live","polite");stepText.setAttribute("aria-atomic","true");
     const equation=make("div","aqs-equation");
-    equation.append(make("span","aqs-field-label",tr(mode==="adsorption"?"phase":mode==="co2rr"?"half":"net")));
+    const equationLabel=make("span","aqs-field-label",tr(mode==="adsorption"?"phase":mode==="co2rr"?"half":"net"));
+    equation.append(equationLabel);
     const equationValue=make("strong","",eq(mode,feed,lang));equation.append(equationValue);
     detail.append(stepText,equation);root.append(detail);
     const transport=make("div","aqs-transport");
@@ -650,9 +689,13 @@
         });
         root.dataset.stage=String(phase);
         energy.hidden=phase!==2||mode==="adsorption";
-        energy.textContent=mode==="photo"?tr("photon")+" · hν":mode==="co2rr"?tr("electrons")+" · e⁻":material==="joule"?tr("current")+" · P = I²R":tr("heat")+" · Δ";
+        energy.textContent=mode==="reactive"?bl("MnO₂ · 표면 산화","MnO₂ · surface oxidation")[lang]:mode==="photo"?tr("photon")+" · hν":mode==="co2rr"?tr("electrons")+" · e⁻":material==="joule"?tr("current")+" · P = I²R":tr("heat")+" · Δ";
         energy.dataset.kind=mode==="photo"?"photo":mode==="co2rr"?"co2rr":"heat";
         equationValue.textContent=eq(mode,feed,lang);
+        if (mode==="reactive" && phase<2) {
+          equationLabel.textContent=def.steps[phase][lang];
+          equationValue.textContent=phase===0?formula[feed]+" (g)":formula[feed]+" (g) + * → "+formula[feed]+"*";
+        } else if (mode==="reactive") equationLabel.textContent=tr("net");
         scrub.setAttribute("aria-valuetext",tr("stage")+" "+(phase+1)+" · "+def.steps[phase][lang]);
         lastStage=phase;
       }

@@ -124,7 +124,7 @@
     document.getElementById("header").innerHTML =
       `<div class="wrap head-row">${brand(true)}
  <nav class="nav" id="primary-nav" aria-label="${t("주 메뉴", "Main navigation")}">${navItems.map(([key, ko, en]) => `<a href="#/${key}" ${active === key ? 'aria-current="page"' : ""}>${t(ko, en)}</a>`).join("")}</nav>
- <div class="head-tools"><div class="langs" role="group" aria-label="${t("언어 선택", "Choose language")}"><button data-lang="ko" lang="ko" aria-label="한국어" aria-pressed="${lang === "ko"}">KO</button><button data-lang="en" lang="en" aria-label="English" aria-pressed="${lang === "en"}">EN</button></div><button class="menu-toggle" data-menu aria-controls="primary-nav" aria-expanded="false" aria-label="${t("메뉴 열기", "Open menu")}">${icon("menu")}</button></div></div>`;
+ <div class="head-tools"><button type="button" class="theme-toggle"></button><div class="langs" role="group" aria-label="${t("언어 선택", "Choose language")}"><button data-lang="ko" lang="ko" aria-label="한국어" aria-pressed="${lang === "ko"}">KO</button><button data-lang="en" lang="en" aria-label="English" aria-pressed="${lang === "en"}">EN</button></div><button class="menu-toggle" data-menu aria-controls="primary-nav" aria-expanded="false" aria-label="${t("메뉴 열기", "Open menu")}">${icon("menu")}</button></div></div>`;
     document.getElementById("skip").textContent = t(
       "본문으로 이동",
       "Skip to content",
@@ -150,10 +150,9 @@
     const action = hasUrl ? t("출판 정보 열기","Open publication") : t("제목으로 학술검색","Search the title on Google Scholar");
     return `<article class="pub-line"><span class="pub-year">${esc(p.year)}<small class="pub-no">No.${esc(p.number)}</small></span><div><button class="pub-title" data-pub="${esc(p.number)}" lang="en">${esc(p.title)}</button>${label}<p class="pub-detail">${esc(p.authors)}</p><p class="pub-venue">${esc(p.venue)}${window.AQMA_METRICS.slot(p, false, lang)}</p></div><a class="pub-open" href="${esc(target)}" target="_blank" rel="noopener noreferrer" title="${esc(action)}" aria-label="${esc(action + ' · ' + p.title)}">${icon("doc")}</a></article>`;
   }
-  let atlasReport, atlasTopic = "";
+  let atlasTopic = "";
   function atlasOptions() {
-    atlasReport ??= window.AQMA_BRANCH_FREQUENCY.compute(papers);
-    return {lang, topics, report:atlasReport, selected:atlasTopic, onSelect:id=>{atlasTopic=id;}};
+    return {lang, topics, selected:atlasTopic, onSelect:id=>{atlasTopic=id;}};
   }
   function home() {
     const period = `${oldest}–${newest}`;
@@ -163,10 +162,29 @@
  <section class="home-section"><div class="wrap prof-strip reveal">${media(director.photo, tr(director.name), "prof-portrait")}<div><span class="kicker">${t("연구실 책임교수", "Principal investigator")}</span><h2>${esc(tr(director.name))}${t(" 교수", "")}</h2><p>${t("김기현 교수는 대기환경공학과 소재공학을 접목해 공기 중 오염물질의 측정과 제거를 연구합니다. 한양대학교 건설환경공학과에서 AQMA Lab을 이끌고 있습니다.", "Ki-Hyun Kim leads AQMA Lab in Hanyang’s Department of Civil and Environmental Engineering. His research brings air quality engineering and materials science together to measure and remove airborne pollutants.")}</p><div class="button-row">${link("director", t("교수 소개", "Professor profile"), "btn btn-outline")}${link("people", t("연구진 만나기", "Meet the team"))}</div></div></div></section>`;
   }
   function about() {
-    return `<div class="wrap page">${top(t("연구실 소개", "About the lab"), t("한양대학교 대기질 및 소재응용 연구실은 환경공학과 소재과학이 만나는 지점에서 공기가 더 깨끗해지는 원리를 연구합니다.", "AQMA Lab brings environmental engineering and materials science together to study how air pollutants can be measured, captured and transformed."))}
- <div class="about-split"><div class="body-copy"><h2 class="subheading">${t("소재에서 정화 시스템까지", "From materials to purification systems")}</h2><p>${t("기체 오염물질이 다공성 소재 표면에 머물고 반응하는 과정을 살핍니다. 휘발성유기화합물의 제거와 이산화탄소 포집을 대상으로, 소재 설계에서 반응기 평가까지 이어지는 실험을 수행합니다.", "We investigate how gas molecules adsorb and react on porous materials. Our work on VOC removal and carbon dioxide capture spans material design, reactor testing and system evaluation.")}</p><p>${t("같은 소재도 유입 농도, 습도, 혼합 기체 조성에 따라 성능이 달라집니다. 표준 가스와 정량 분석으로 조건을 관리하며, 실험실에서 관찰한 성능이 실제 운전 조건에서도 유지되는지 확인합니다.", "Material performance changes with inlet concentration, humidity and gas composition. Standard gases and quantitative analysis allow us to test whether laboratory findings hold under practical operating conditions.")}</p><div class="button-row about-detail">${link("research", t("연구 내용 보기", "Explore the research"), "btn btn-green")}</div></div>
- <aside class="contact-cta"><h2>${t("함께 연구하기", "Join the lab")}</h2><p>${t("대기환경 및 환경소재 분야에 관심 있는 학부 연구생과 석사·석박사통합·박사과정 대학원생을 수시로 모집합니다.", "We welcome inquiries from undergraduate researchers and prospective master’s, integrated MS–PhD and doctoral students interested in air quality and environmental materials.")}</p>${link("contact", t("지원 및 문의", "Contact the lab"), "btn btn-lime")}</aside></div>
- <section class="about-detail">${sectionHead(t("연구 환경", "Research environment"), "", null, "")}<div class="body-copy"><p>${t("연구진은 연구실 주제 안에서 자신의 질문을 정하고, 표준가스 발생부터 기기 분석과 성능 검증까지 직접 경험합니다. 실험 결과는 학술지 논문과 정화 시스템 적용 연구로 이어집니다.", "Researchers develop their own questions within the lab’s research themes and work across standard gas generation, instrumental analysis and performance validation. Findings inform journal articles and investigations of purification systems.")}</p></div></section></div>`;
+    const strengths = [
+      {
+        title: t("공기 중 오염물질의 정량 분석", "Quantifying airborne pollutants"),
+        body: t("표준가스를 만들고 시료 채취·저장 중의 손실을 측정합니다. 이렇게 얻은 농도를 바탕으로 소재가 포집한 양을 평가합니다.", "We generate standard gases and measure losses during sampling and storage. These measurements underpin our estimates of how much pollutant a material captures."),
+        route: "research/sensing", action: t("분석 방법 보기", "Explore our methods")
+      },
+      {
+        title: t("흡착과 산화를 함께 보는 소재 설계", "Designing for capture and oxidation"),
+        body: t("활성탄과 금속산화물을 결합해 포름알데히드와 톨루엔을 포집합니다. 유출 가스와 산화 생성물을 분석해 표면에서 일어나는 변화를 추적합니다.", "We combine activated carbon with metal oxides to capture formaldehyde and toluene. Outlet gases and oxidation products reveal what happens at the surface."),
+        route: "research/adsorption", action: t("반응성 흡착 연구", "Explore reactive adsorption")
+      },
+      {
+        title: t("소재에서 공기청정기까지의 성능 평가", "Testing from material to air purifier"),
+        body: t("필터층에서 오염물질이 다시 검출되는 시점을 측정하고, 공기청정기에서는 청정공기공급률(CADR)과 반복 운전 성능을 평가합니다.", "We track when pollutants break through a filter bed, then evaluate clean air delivery rate and performance over repeated operation in an air purifier."),
+        paper: "1005", action: t("공기청정기 평가 논문", "Read the purifier study")
+      }
+    ];
+    const cards = strengths.map(item => `<article class="strength-card"><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p>${item.route ? link(item.route, item.action) : `<button class="text-link" data-pub="${item.paper}">${esc(item.action)}</button>`}</article>`).join("");
+    return `<div class="wrap page about-overview"><header class="page-top"><h1>${t("연구실 소개","About the lab")}</h1>
+      <p>${t("AQMA는 한양대학교 건설환경공학과에서 공기 중 오염물질을 측정하고, 이를 포집·분해하는 소재와 정화 장치를 연구합니다.","At Hanyang University’s Department of Civil and Environmental Engineering, AQMA measures airborne pollutants and studies the materials and devices that capture and transform them.")}</p></header>
+      <section class="about-strengths" aria-labelledby="strengths-title"><h2 id="strengths-title">${t("연구실의 강점","Research strengths")}</h2><div class="strength-grid">${cards}</div></section>
+      <div class="about-lower"><section><h2>${t("연구 환경","Research environment")}</h2><p>${t("연구진은 각자의 질문에 맞춰 표준가스 발생부터 기기 분석과 성능 검증까지 직접 경험합니다.","Researchers develop their own questions and work across standard gas generation, instrumental analysis and performance testing.")}</p>${link("people",t("연구진 만나기","Meet the team"))}</section>
+      <section><h2>${t("함께 연구하기","Join the lab")}</h2><p>${t("대기환경과 환경소재에 관심 있는 학부 연구생과 석사·석박사통합·박사과정 지원자를 모집합니다.","We welcome undergraduate researchers and prospective master’s, combined MS–PhD and doctoral students interested in air quality and environmental materials.")}</p>${link("contact",t("지원 및 문의","Contact the lab"),"btn btn-lime")}</section></div></div>`;
   }
   function researchOptions() {
     return {selected:detail,lang,topics,methods:window.AQMA_METHODS,byNumber:paperByNumber};
@@ -329,16 +347,19 @@
       end = Math.min(start + pageSize, matched.length);
     return `<div class="pub-meta"><span role="status">${t(`검색 결과 ${n(matched.length)}편`, `${n(matched.length)} ${matched.length === 1 ? "publication" : "publications"}`)}</span><span>${matched.length ? t(`${n(start + 1)}–${n(end)}번째`, `${n(start + 1)}–${n(end)} shown`) : ""}</span></div>${matched.length ? `<div class="pub-list">${matched.slice(start, end).map(paperRow).join("")}</div>${pager(pub.page, total)}` : `<p class="empty">${t("조건에 맞는 논문이 없습니다.", "No publications match these filters.")} <button class="clear-button" data-pub-clear>${t("필터 초기화", "Reset filters")}</button></p>`}`;
   }
-  function archiveTabs(insights) {
-    return `<nav class="archive-tabs" aria-label="${t("논문 탐색","Explore publications")}"><a href="#/publications" ${!insights?'aria-current="page"':""}>${t("논문 목록","Publication list")}</a><a href="#/publications/insights" ${insights?'aria-current="page"':""}>${t("최근 5년 연구 통계","Five-year research trends")}</a></nav>`;
+  function archiveTabs(section = "") {
+    const tabs = [["", t("논문 목록","Publication list")], ["insights", t("대표 성과","Research highlights")], ["stats", t("5년 통계","Five-year statistics")]];
+    return `<nav class="archive-tabs" aria-label="${t("논문 탐색","Explore publications")}">${tabs.map(([key,label]) =>
+      `<a href="#/publications${key ? "/" + key : ""}" ${section===key?'aria-current="page"':""}>${label}</a>`).join("")}</nav>`;
   }
   function archive() {
-    if(detail==="insights") return `<div class="wrap page">${top(t("최근 5년 연구 통계","Five-year research trends"),t("논문 제목에서 소재, 대상 물질과 연구 방법을 찾아 비교합니다.","Explore materials, target substances and methods identified in publication titles."))}${archiveTabs(true)}<div id="insight-root"></div></div>`;
+    if(detail==="insights") return `<div class="wrap page">${top(t("대표 연구 성과","Research highlights"),t("AQMA 연구원이 제1저자 또는 공동제1저자로 참여한 논문 다섯 편입니다.","Five papers with an AQMA first or joint first author."))}${archiveTabs(detail)}${window.AQMA_FEATURED.render(lang)}</div>`;
+    if(detail==="stats") return `<div class="wrap page">${top(t("5년 통계","Five-year statistics"),t("최근 5개 연도의 논문 수를 비교하고, 연구 주제별로 해당 논문을 찾아보세요.","Compare publication counts across five calendar years and explore the papers by research topic."))}${archiveTabs(detail)}<div id="insight-root"></div></div>`;
     const checked = updates.checkedAt ? new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-US", {
       timeZone:"Asia/Seoul",year:"numeric",month:"short",day:"numeric"
     }).format(new Date(updates.checkedAt)) : "";
     return `<div class="wrap page">${top(t("논문 아카이브", "Publication archive"), t(`${oldest}–${newest}년 논문 ${n(papers.length)}편을 제목, 저자, 학술지 또는 연도로 찾을 수 있습니다. 논문 제목과 인용 정보는 원문으로 표시합니다.`, `Search ${n(papers.length)} entries from ${oldest} to ${newest} by title, author, journal or year. Titles and citations retain their original language.`))}
- ${archiveTabs(false)}<div class="archive-sources">${checked ? `<span>${t("OpenAlex 확인","OpenAlex last checked")} ${esc(checked)}</span>` : ""}${outside("https://scholar.google.com/citations?user=RpkzepcAAAAJ&view_op=list_works&sortby=pubdate",t("김기현 교수 Google Scholar","Professor Kim on Google Scholar"))}</div><div class="filters">${field("pub-q", t("제목·저자·학술지 검색", "Search title, author or journal"), pub.q)}${select("pub-year", t("발표 연도", "Publication year"), [["", t("전체 연도", "All years")], ...years.map((y) => [y, y])], pub.year)}${select(
+ ${archiveTabs()}<div class="archive-sources">${checked ? `<span>${t("OpenAlex 확인","OpenAlex last checked")} ${esc(checked)}</span>` : ""}${outside("https://scholar.google.com/citations?user=RpkzepcAAAAJ&view_op=list_works&sortby=pubdate",t("김기현 교수 Google Scholar","Professor Kim on Google Scholar"))}</div><div class="filters">${field("pub-q", t("제목·저자·학술지 검색", "Search title, author or journal"), pub.q)}${select("pub-year", t("발표 연도", "Publication year"), [["", t("전체 연도", "All years")], ...years.map((y) => [y, y])], pub.year)}${select(
    "pub-sort",
    t("정렬 순서", "Sort order"),
    [
@@ -451,6 +472,7 @@
     header();
     footer();
     document.documentElement.lang = lang;
+    window.AQMA_THEME.updateButton();
     const view = {
       home,
       about,
@@ -462,9 +484,11 @@
       contact,
     };
     main.innerHTML = view[page]();
-    if(page==="home") clearVisual=window.AQMA_MAP.mount(main.querySelector(".material-atlas"),atlasOptions());
+    if(page==="home") {
+      clearVisual=window.AQMA_MAP.mount(main.querySelector(".material-atlas"),atlasOptions());
+    }
     else atlasTopic="";
-    if(page==="publications" && detail==="insights") clearVisual=window.AQMA_INSIGHTS.mount(main.querySelector("#insight-root"), {papers,byNumber:paperByNumber,lang});
+    if(page==="publications" && detail==="stats") clearVisual=window.AQMA_INSIGHTS.mount(main.querySelector("#insight-root"), {papers,byNumber:paperByNumber,lang});
     window.AQMA_METRICS.paint();
     const title =
       page === "home"
@@ -474,6 +498,8 @@
           )
         : page === "director"
           ? tr(director.name)
+          : page === "publications" && detail === "insights" ? t("대표 연구 성과","Research highlights")
+          : page === "publications" && detail === "stats" ? t("5년 통계","Five-year statistics")
           : t(...navItems.find((item) => item[0] === page).slice(1));
     document.title = `${title} · AQMA Lab`;
     document.querySelector('meta[name="description"]').content = t(
@@ -591,9 +617,10 @@
           );
   }
   function openSimulation(mode, topic) {
-    if(!window.AQMASimulation || !["adsorption","photo","thermal","methanation","co2rr"].includes(mode)) return;
+    if(!window.AQMASimulation || !["adsorption","reactive","photo","thermal","methanation","co2rr"].includes(mode)) return;
     viewer?.destroy(); viewer=null;
-    openPanel(`<div class="viewer sim-viewer">${xButton()}<h2 id="dialog-title">${t("3D 반응 시뮬레이션","3D reaction simulations")}</h2><div id="reaction-viewer"></div></div>`,"model");
+    const title=mode==="reactive"?t("반응성 흡착 → 촉매 산화","Reactive adsorption → catalytic oxidation"):t("3D 반응 시뮬레이션","3D reaction simulations");
+    openPanel(`<div class="viewer sim-viewer">${xButton()}<h2 id="dialog-title">${title}</h2><div id="reaction-viewer"></div></div>`,"model");
     const molecule=topic==="carbon" && mode==="adsorption" ? "co2" : undefined;
     const material=topic==="thermal" && mode==="thermal" ? "joule" : undefined;
     viewer=window.AQMASimulation.mount(document.getElementById("reaction-viewer"),{mode,lang,molecule,material});

@@ -133,7 +133,7 @@
         }
       ],
       papers: papers(1012, 1088, 955),
-      sim: 'adsorption',
+      sim: 'reactive',
       reactions: [surface, oxidation]
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       id: 'thermal',
-      title: copy('열촉매와 줄 가열', 'Thermal catalysis and Joule heating'),
+      title: copy('열촉매와 줄 히팅', 'Thermal catalysis and Joule heating'),
       short: copy('촉매가 공기 중 오염물질을 어느 온도에서 전환하는지 측정합니다.', 'We measure the temperatures at which catalysts convert airborne pollutants.'),
       body: copy(
         '금속과 산화물 지지체의 조합을 바꾸어 가며 포름알데히드와 방향족 화합물의 산화를 연구합니다. 온도에 따른 전환율을 그리면 촉매의 활성과 혼합 오염물질 사이의 상호작용을 살필 수 있습니다.',
@@ -186,7 +186,7 @@
           papers: papers(1000, 1130)
         },
         {
-          title: copy('줄 가열 장치', 'Joule-heating setup'),
+          title: copy('줄 히팅 장치', 'Joule heating setup'),
           body: copy('전류가 저항을 통과할 때 발생하는 열을 이용하는 실험 장치를 구축하고 있습니다.', 'We are building an experimental setup that uses heat generated as an electric current passes through a resistance.'),
           status: copy('구축 중', 'Under development')
         }

@@ -1,0 +1,172 @@
+:root {
+  color-scheme: light;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  flex: none;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.theme-toggle:hover {
+  color: var(--forest);
+  background: var(--soft);
+  border-color: currentColor;
+}
+
+.theme-toggle svg {
+  width: 1.22rem;
+  height: 1.22rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer.sim-viewer {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sim-viewer #dialog-title,
+.sim-viewer .dialog-x {
+  color: var(--ink);
+}
+
+.sim-viewer .dialog-x:hover {
+  background: var(--soft);
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #101014;
+    --ink: #f5f3f8;
+    --body: #dedbe4;
+    --muted: #bcb6c5;
+    --line: #3d3945;
+    --soft: #2a2533;
+    --purple: #bda2ff;
+    --surface: #1b1a20;
+    --raised: #242129;
+    --control-line: #706a7b;
+    --accent-tint: #362a49;
+    --on-accent: #180f24;
+    accent-color: var(--purple);
+
+    & .site-head { background: #101014f5; }
+    & .brand-name, & .archive-sources, & .fact span { color: var(--body); }
+    & .campus-brand .brand-symbol { filter: drop-shadow(0 0 1px #f7f4ff80); }
+    & .langs, & .theme-toggle { background: var(--surface); }
+    & .theme-toggle:hover, & .menu-toggle:hover { background: var(--soft); }
+    & .langs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    & .skip, & .band-white { background: var(--paper); }
+
+    & .btn-green, & .chip[aria-pressed="true"],
+    & .pagination button[aria-current], & .insight-choice button[aria-pressed="true"] {
+      color: var(--on-accent);
+    }
+    & .btn-green:hover { background: #d2beff; }
+
+    /* Reading, search and directory controls */
+    & .facts, & .research-entry figure, & .field, & .select-field, & .file-tag,
+    & .metrics-panel input[type="password"] { background: var(--surface); }
+    & .facts, & .research-entry figcaption, & .metrics-panel { border-color: var(--line); }
+    & .fact + .fact::before { background: var(--line); }
+    & .field, & .select-field, & .chip, & .btn-outline, & .file-tag, & .dialog-x,
+    & .metrics-panel input[type="password"] { border-color: var(--control-line); }
+    & .field:focus-within, & .select-field:focus-within { outline-color: var(--purple); }
+    & .field input::placeholder, & .kicker, & .pub-no, & .timeline time { color: var(--muted); }
+    & .select-field option, & .aqs-select option { background: var(--surface); color: var(--ink); }
+    & .btn-outline:hover, & .chip:not([aria-pressed="true"]):hover,
+    & .dialog-x:hover { background: var(--soft); }
+    & .pub-year, & .pub-venue, & .pub-open, & .person-mail, & .address-links a,
+    & .metric-slot, & .metrics-panel input[type="file"] { color: var(--purple); }
+    & .retraction { color: #ffc99c; border-color: #976b4c; }
+    & .notice { background: #34291f; color: #ffe3ca; border-color: #dba574; }
+    & .person-img, & .prof-portrait, & .profile-hero img { background: var(--surface); }
+    & .person-placeholder { color: var(--muted); background: linear-gradient(135deg, var(--raised), var(--soft)); }
+    & .file-tag { color: var(--body); }
+    & .metrics-panel input::file-selector-button {
+      color: var(--ink); background: var(--raised); border-color: var(--control-line);
+    }
+    & .metrics-panel [data-error="true"] { color: #ffacb7; }
+    & .footer { border-top: 1px solid var(--line); }
+
+    /* Research navigation, archive tables and charts */
+    & .research-nav a { color: var(--body); }
+    & .research-nav a[aria-current="page"] {
+      color: var(--purple); background: var(--accent-tint); box-shadow: inset 3px 0 var(--purple);
+    }
+    & .research-panel .lead { color: var(--ink); }
+    & .pub-list, & .resource-list, & .contact-block, & .topic-index,
+    & .person-card, & .rank-table, & .branch-list section, & .methods-stack > section {
+      border-top-color: var(--control-line);
+    }
+    & .rank-row i { background: var(--line); }
+    & .rank-row:hover, & .rank-row[aria-pressed="true"] { background: var(--accent-tint); }
+    & .insight-detail, & .trend-layout .insight-detail { background: var(--surface); }
+    & .trend-criteria summary, & .trend-chart .trend-chart-share b,
+    & [data-direction="up"] { color: var(--purple); }
+    & [data-direction="down"] { color: #d4c9de; }
+    & .trend-table-scroll { scrollbar-color: var(--control-line) var(--surface); }
+    & .trend-table thead th { background: var(--surface); border-top-color: var(--control-line); }
+    & .trend-table .trend-year-active { background: var(--soft); color: var(--purple); }
+    & .trend-table tr:hover :is(th, td), & .trend-table .trend-row-active :is(th, td) { background: var(--accent-tint); }
+    & .trend-chart-result strong { background: var(--raised); border-color: var(--control-line); }
+    & .trend-chart-result strong[data-direction="up"] { background: var(--accent-tint); border-color: #746088; }
+    & .trend-bar-box, & .insight-detail .trend-papers-title { border-color: var(--line); }
+
+    /* Simulation controls around the molecular rendering */
+    & .aqsim { --aqs-forest: var(--purple); color: var(--ink); }
+    & .aqsim .aqs-select, & .aqsim .aqs-fixed-value {
+      background: var(--surface); border-color: var(--control-line);
+    }
+    & .aqsim .aqs-phase { background: var(--surface); border-color: var(--line); color: var(--muted); }
+    & .aqsim .aqs-phase.aqs-past, & .aqsim .aqs-nav-btn:hover { background: var(--soft); }
+    & .aqsim .aqs-phase[aria-current="step"] {
+      background: var(--purple); border-color: var(--purple); color: var(--on-accent);
+    }
+    & .aqsim .aqs-step-text, & .aqsim .aqs-nav-btn { color: var(--body); }
+    & .aqsim .aqs-equation strong { color: var(--ink); }
+    & .aqsim .aqs-reference { color: var(--purple); }
+    & .aqsim .aqs-scrub::-webkit-slider-runnable-track {
+      background: linear-gradient(to right, var(--purple) var(--aqs-progress,0%), var(--line) var(--aqs-progress,0%));
+    }
+    & .aqsim .aqs-scrub::-webkit-slider-thumb { background: var(--purple); border-color: var(--paper); }
+    & .aqsim .aqs-scrub::-moz-range-track { background: var(--line); }
+    & .aqsim .aqs-scrub::-moz-range-progress { background: var(--purple); }
+    & .aqsim .aqs-scrub::-moz-range-thumb { background: var(--purple); border-color: var(--paper); }
+  }
+}
+
+@media (min-width: 831px) and (max-width: 990px) {
+  .head-row { gap: .65rem; }
+  .nav { gap: .72rem; }
+  .head-tools { gap: .45rem; }
+}
+@media screen and (max-width: 830px) {
+  :root[data-theme="dark"] .nav { background: var(--surface); }
+}
+@media screen and (max-width: 620px) {
+  :root[data-theme="dark"] .trend-table th:first-child { background: var(--surface); }
+  :root[data-theme="dark"] .trend-table :is(.trend-row-active, tr:hover) th:first-child { background: var(--accent-tint); }
+}
+@media (max-width: 400px) {
+  .campus-brand { flex: 0 1 auto; min-width: 0; }
+  .brand-stack { min-width: 0; }
+  .brand-name { white-space: normal; }
+  .head-tools { flex: none; }
+  .theme-toggle { width: 2.25rem; height: 2.25rem; }
+}
+@media print {
+  .theme-toggle { display: none; }
+}

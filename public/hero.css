@@ -1,0 +1,168 @@
+.aqma-hero {
+  --hero-accent: #445800;
+  --hero-wash: #e8eacd;
+  --hero-haze: #eeebf4;
+  --hero-button-border: #a5bb41;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(31rem, calc(91svh - var(--head)), 48rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 87% 40%, var(--hero-wash), transparent 39%),
+    radial-gradient(ellipse at 72% 80%, var(--hero-haze), transparent 46%),
+    var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .aqma-hero {
+  --hero-accent: var(--lemon, #ccff00);
+  --hero-wash: #23251c;
+  --hero-haze: #201f2c;
+  --hero-button-border: #ccff00;
+}
+
+.aqma-hero__field {
+  position: absolute;
+  inset: 0 -2% 0 31%;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, #000 15%);
+}
+
+.aqma-hero__field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.aqma-hero__inner {
+  width: 100%;
+  padding-block: clamp(3rem, 9vh, 7rem);
+}
+
+.aqma-hero__copy {
+  width: min(46%, 39rem);
+}
+
+.aqma-hero__affiliation {
+  margin: 0 0 1.1rem;
+  font-size: clamp(.9rem, 1.05vw, 1.06rem);
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.aqma-hero__title {
+  margin: 0;
+  line-height: 1.12;
+}
+
+.aqma-hero__wordmark {
+  display: block;
+  width: max-content;
+  font-size: clamp(3.6rem, 7.8vw, 8.25rem);
+  font-weight: 700;
+  letter-spacing: -.075em;
+  line-height: 1.04;
+}
+
+.aqma-hero__accent { color: var(--hero-accent); }
+
+.aqma-hero__name {
+  display: block;
+  margin-top: .65rem;
+  font-size: clamp(1.42rem, 2.3vw, 2.45rem);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.26;
+  text-wrap: balance;
+}
+
+.aqma-hero__intro {
+  max-width: 26.5em;
+  margin: 1.25rem 0 1.65rem;
+  color: var(--body);
+  font-size: clamp(1.01rem, 1.24vw, 1.2rem);
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+
+.aqma-hero__explore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.78rem;
+  padding: .56rem 1.12rem .6rem;
+  background: var(--lemon, #ccff00);
+  border: 1px solid var(--hero-button-border);
+  border-radius: .35rem;
+  color: #152000;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.aqma-hero__explore:hover { background: #ddff67; }
+
+.aqma-hero__motion {
+  position: absolute;
+  right: max(var(--edge), calc((100% - var(--max)) / 2 + var(--edge)));
+  bottom: 1.15rem;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.aqma-hero__motion[hidden] { display: none; }
+.aqma-hero__motion:hover { border-color: var(--ink); }
+.aqma-hero__motion svg { display: block; width: 1rem; height: 1rem; fill: currentColor; }
+
+@media (min-width: 701px) and (max-width: 950px) {
+  .aqma-hero__copy { width: 50%; }
+}
+
+@media (max-width: 700px) {
+  .aqma-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: clamp(33rem, calc(91svh - var(--head)), 43rem);
+    background:
+      radial-gradient(ellipse at 64% 81%, var(--hero-wash), transparent 45%),
+      radial-gradient(ellipse at 92% 66%, var(--hero-haze), transparent 45%),
+      var(--paper);
+  }
+  .aqma-hero__inner { order: 0; padding-block: clamp(2rem, 6.5svh, 3.5rem) 0; }
+  .aqma-hero__copy { width: min(100%, 35rem); }
+  .aqma-hero__affiliation { margin-bottom: .65rem; }
+  .aqma-hero__wordmark { font-size: clamp(3.2rem, 12vw, 4.8rem); }
+  .aqma-hero__name { margin-top: .45rem; font-size: clamp(1.29rem, 5vw, 1.8rem); }
+  .aqma-hero__intro { margin: .75rem 0 1.05rem; font-size: 1rem; line-height: 1.53; }
+  .aqma-hero__field {
+    position: relative;
+    inset: auto;
+    order: 1;
+    flex: 1 0 11.6rem;
+    width: 100%;
+    margin-top: -.65rem;
+    mask-image: none;
+  }
+  .aqma-hero__field canvas { position: absolute; inset: 0; }
+  .aqma-hero__motion { bottom: .7rem; }
+}
+
+@media print {
+  .aqma-hero { min-height: 0; display: block; background: white; color: black; }
+  .aqma-hero__inner { padding-block: 1.5rem; }
+  .aqma-hero__copy { width: 100%; }
+  .aqma-hero__accent { color: inherit; }
+  .aqma-hero__field, .aqma-hero__motion, .aqma-hero__explore { display: none; }
+}
