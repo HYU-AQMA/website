@@ -1,0 +1,20 @@
+.metric-slot:not(:empty) { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.35rem .7rem; margin-inline-start:.6rem; color:#7c3aed; font-size:.81rem; font-weight:650; }
+.metric-slot.detail:not(:empty) { display:flex; margin:.8rem 0; font-size:.95rem; }
+.metric-slot [data-mrn-field] { font-weight:450; }
+.archive-sources { display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem 1.3rem; margin:0 0 1.2rem; color:#3c3844; font-size:.92rem; }
+.archive-sources .text-link { font-size:inherit; }
+.manage-metrics-link[hidden] { display:none; }
+.metrics-admin .site-head { position:static; }
+.metrics-admin .head-row { justify-content:space-between; }
+.metrics-body { max-width:58rem; padding-block:clamp(2rem,6vw,5rem); }
+.metrics-body h1 { margin:.8rem 0 .65rem; font-size:clamp(2.2rem,5vw,3.7rem); letter-spacing:-.045em; line-height:1.15; }
+.metrics-body p { line-height:1.65; }
+.metrics-panel { padding:1.5rem 0; border-top:1px solid #dbd6e3; margin-top:1.4rem; }
+.metrics-panel h2 { font-size:1.3rem; margin-bottom:.3rem; }
+.metrics-panel label { display:block; font-weight:650; margin:1rem 0 .4rem; }
+.metrics-panel input[type=file] { max-width:100%; color:#5123a4; font:inherit; }
+.metrics-panel input::file-selector-button { padding:.6rem .85rem; margin-inline-end:.65rem; background:#f6f4fa; color:#5123a4; border:1px solid #a59daf; border-radius:.35rem; cursor:pointer; }
+.metrics-panel .btn { margin-top:.5rem; }
+.metrics-panel button:disabled { opacity:.48; cursor:default; }
+#preview { min-height:1.5em; }
+.metrics-panel [data-error=true] { color:#8a2f1d; }

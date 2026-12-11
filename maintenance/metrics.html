@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AQMA 연구실 · 저널 지표 변환</title>
+  <style>
+    @font-face{font-family:Gowun;src:url("../public/assets/fonts/gowun-dodum.woff2") format("woff2");font-display:swap}
+    *{box-sizing:border-box} body{margin:0;background:#f7f6fa;color:#0b0a10;font:1.08rem/1.6 Gowun,system-ui,sans-serif}
+    main{width:min(92%,40rem);margin:8vh auto;background:white;padding:clamp(1.2rem,4vw,2.7rem);border:1px solid #dad6e1;border-radius:12px}
+    header{display:flex;gap:.6rem;align-items:center;font-weight:700} header img{height:2.6rem;width:2.6rem}
+    h1{font-size:clamp(1.65rem,4vw,2.3rem);margin:1.4rem 0 .4rem}p{margin:.5rem 0 1.15rem}
+    label{display:block;font-weight:bold}input{max-width:100%;font:inherit;margin:.4rem 0 1rem}
+    button{border:0;border-radius:.35rem;background:#642acc;color:white;font:inherit;padding:.55rem 1rem;cursor:pointer}
+    button:disabled{background:#e6e3eb;color:#57515e;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #6e35d0;outline-offset:3px}
+    #result{margin:.25rem 0 1.2rem;color:#48365c}code{font-size:.9em;overflow-wrap:anywhere}
+  </style>
+  <script defer src="../public/data/journal-metrics.js"></script>
+  <script defer src="./workbook.js"></script>
+  <script defer src="./metrics-export.js"></script>
+</head>
+<body><main>
+  <header><img src="../public/assets/hanyang-symbol.svg" alt="한양대학교">AQMA LAB</header>
+  <h1>저널 지표 엑셀 변환</h1>
+  <p>‘저널 IF’ 시트의 B2에 적용할 연도를 입력하고 저장한 엑셀을 선택하세요. 원본은 이 브라우저 안에서만 읽습니다.</p>
+  <label for="workbook">연구실 지표 엑셀 (.xlsx)</label>
+  <input type="file" id="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+  <p role="status" aria-live="polite" id="result"></p>
+  <button disabled id="save" type="button">공개용 지표 파일 저장</button>
+  <p>연구실 저장소에서 <code>public/data/journal-metrics.js</code>를 내려받은 파일로 교체하면 새 지표가 홈페이지에 배포됩니다.</p>
+</main></body></html>

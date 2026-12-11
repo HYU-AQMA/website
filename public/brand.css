@@ -1,0 +1,102 @@
+/* Elshu Note's four brand colours and the Korean/Latin Gowun Dodum typeface. */
+:root {
+  --obsidian: #0b0a10;
+  --purple: #7c3aed;
+  --lemon: #ccff00;
+  --white: #fff;
+  --forest: var(--purple);
+  --deep: var(--obsidian);
+  --ink: var(--obsidian);
+  --body: #37333e;
+  --muted: #5b5564;
+  --line: #dcd7e3;
+  --paper: var(--white);
+  --lime: var(--lemon);
+  --soft: #f5f2f9;
+  --sans: "Gowun Dodum", "AQMA Korean", "Malgun Gothic", sans-serif;
+  --mono: var(--sans);
+}
+.site-head { background: #fffffff7; border-bottom-color: var(--line); }
+.head-row { gap: clamp(.65rem,2vw,1.7rem); }
+.campus-brand { gap:.59rem; flex:none; }
+.brand-stack { display:grid; align-content:center; justify-items:start; gap:.17rem; }
+.brand-word { font-family:var(--sans); font-size:1.57rem; font-weight:700; letter-spacing:-.055em; line-height:1; }
+.brand-word small { margin:0; font-size:.88em; font-weight:inherit; letter-spacing:-.04em; }
+.brand-name { font-size:.75rem; font-weight:400; color:#494350; letter-spacing:-.04em; line-height:1.25; }
+.campus-brand .brand-symbol { width:2.7rem; height:2.7rem; }
+.nav a { color:var(--body); }.nav a:hover,.nav a[aria-current="page"] {color:var(--purple);}
+.langs { background:#faf9fc; border-color:var(--line); }.langs button[aria-pressed="true"]{background:var(--obsidian);}
+.menu-toggle {border-color:var(--line);}
+.btn-lime,.launch-links button {color:var(--obsidian);}
+.facts {background:#f5f3f8;}
+.pub-no {color:#635f69;}
+.science-launch,.contact-cta {background:var(--obsidian);}
+.annual-view {background:linear-gradient(110deg,#0b0a10,#261a37);}
+.annual-bars i {background:linear-gradient(to top,#a5bc23,#ccff00);}
+.annual-bars button[aria-pressed="true"],.annual-bars button:hover {background:#41364c;}
+.rank-table .rank-row b {background:var(--purple);}
+.insight-choice button[aria-pressed="true"] {background:var(--purple);border-color:var(--purple);}
+.metrics-panel input[type="password"] {
+  display:block; width:min(23rem,100%); min-height:2.75rem; border:1px solid #9b93a5;
+  color:var(--ink); background:white; border-radius:.33rem; padding:.4rem .65rem;
+}
+.metrics-panel #apply { margin-top:1rem; }
+.metrics-panel [data-error="true"] { color:#8b2734; }
+.trend-criteria { color:var(--muted); margin-top:.65rem; font-size:.93rem; }
+.trend-criteria summary { cursor:pointer; width:fit-content; color:#522b91; text-decoration:underline; text-underline-offset:.18rem; }
+.trend-criteria p { max-width:54rem; padding:.5rem 0; }
+.insight-split.trend-layout { grid-template-columns:minmax(0,1.6fr) minmax(17rem,.8fr); gap:clamp(1rem,2.5vw,2.7rem); }
+.trend-layout .rank-table { min-width:0; border:0; }
+.trend-table-scroll { overflow:auto; max-width:100%; scrollbar-color:#c6b9d9 #faf9fb; }
+.trend-table { width:100%; border-collapse:collapse; text-align:center; font-variant-numeric:tabular-nums; font-size:.92rem; }
+.trend-table tbody tr { cursor:pointer; }
+.trend-table th,.trend-table td { padding:.6rem .35rem; border-bottom:1px solid var(--line); }
+.trend-table thead th { font-size:.87rem; color:var(--muted); border-top:1px solid #a99bb9; background:#faf9fc; white-space:nowrap; }
+.trend-table th:first-child { text-align:left; padding-left:.5rem; }
+.trend-table tbody th { width:31%; font-weight:500; line-height:1.36; min-width:8rem; }
+.trend-table tbody button { padding:.15rem 0; width:100%; text-align:left; line-height:inherit; }
+.trend-table tr:hover th,.trend-table tr:hover td,.trend-table .trend-row-active td,.trend-table .trend-row-active th { background:#f3edff; }
+.trend-table .trend-row-active th:first-child { box-shadow:inset 2px 0 var(--purple); }
+.trend-table .trend-total { font-weight:700; }
+.trend-table .trend-year-active { background:#f2edf9; color:#5328a1; }
+.trend-direction { white-space:nowrap; font-weight:600; }
+[data-direction="up"] { color:#5d24b6; }
+[data-direction="down"] { color:#553f68; }
+.trend-layout .insight-detail { background:#f6f3fa; }
+.trend-chart .trend-chart-name { color:var(--muted); font-size:.9rem; margin:0 0 .25rem; }
+.trend-chart h3 { font-size:1.3rem; }
+.trend-chart .trend-chart-result { display:flex; gap:.65rem; flex-wrap:wrap; align-items:center; margin:.5rem 0 .75rem; }
+.trend-chart-result strong { padding:.1rem .52rem; background:white; border:1px solid #d8d1e2; border-radius:1rem; font-size:.9rem; }
+.trend-chart-result strong[data-direction="up"] { background:#ebdfff; border-color:#cbb0ef; }
+.trend-bars { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.3rem; padding:0; margin:.75rem 0; list-style:none; }
+.trend-bars li { display:flex; flex-direction:column; align-items:center; line-height:1.4; }
+.trend-bar-box { width:100%; height:3.7rem; display:flex; justify-content:center; align-items:end; border-bottom:1px solid #aaa0b7; }
+.trend-bar-box i { width:min(60%,1.65rem); display:block; background:var(--purple); border-radius:2px 2px 0 0; }
+.trend-bars strong { font-size:.98rem; margin-top:.25rem; }.trend-bars li>span:not(.trend-bar-box),.trend-bars small { font-size:.79rem; color:var(--muted); }
+.trend-chart .trend-chart-note,.trend-chart .trend-chart-share { margin:.38rem 0; color:var(--muted); font-size:.88rem; line-height:1.5; }
+.trend-chart .trend-chart-share b { color:#522b91; }
+.insight-detail .trend-papers-title {border-top:1px solid #d9d1e2; padding-top:1rem; margin-top:1rem; font-size:1.07rem;}
+@media(max-width:1000px){
+  .insight-split.trend-layout { grid-template-columns:minmax(0,1fr); }
+  .trend-layout .insight-detail {max-width:100%;}
+  .trend-bars { max-width:31rem; }
+}
+@media(max-width:620px){
+  .trend-table {min-width:35rem;}
+  .trend-table th:first-child {position:sticky;left:0;z-index:1;background:var(--white);min-width:7rem;max-width:9rem;border-right:1px solid var(--line);}
+  .trend-table .trend-row-active th:first-child,.trend-table tr:hover th:first-child{background:#f3edff;}
+}
+.aqsim { --aqs-forest:#492388; --aqs-lime:var(--lemon); --aqs-line:var(--line); --aqs-muted:var(--muted); }
+:focus-visible { outline-color:var(--purple); }
+@media(max-width:830px) {
+  .nav {background:var(--white);}
+  .brand-word { font-size:1.4rem; }
+  .campus-brand .brand-symbol { width:2.4rem; height:2.4rem; }
+}
+@media(max-width:400px) {
+  .head-row {gap:.4rem; padding-inline:.8rem;}
+  .head-tools {gap:.38rem;}
+  .campus-brand {gap:.39rem;}
+  .campus-brand .brand-symbol {width:2.1rem;height:2.1rem;}
+  .brand-word {font-size:1.23rem;}.brand-name {font-size:.72rem;}
+}
