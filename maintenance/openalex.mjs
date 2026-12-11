@@ -1,10 +1,12 @@
+import {crossrefRecords, publicationDetails} from "./publication-details.mjs";
+
 // OpenAlex can split one researcher's papers across several author profiles.
 // The author's own Hanyang affiliation distinguishes a real namesake in the index.
 export const orcid = "0000-0003-0487-4242";
 const authorIds = ["A5100459366", "A5138276920"];
 const hanyang = "I4575257";
 export const firstPublicationDate = "2026-01-01";
-const selects = "id,doi,display_name,authorships,primary_location,locations,type,publication_date,biblio,is_retracted";
+const selects = "id,doi,display_name,authorships,primary_location,locations,type,publication_date,biblio,is_retracted,funders";
 const shortId = value => String(value || "").split("/").pop();
 const text = value => String(value ?? "").replace(/<\/?(?:[a-z]+:)?[a-z][\w-]*(?:\s+[^>]*|\s*\/?)>/gi, "")
   .replace(/&(amp|lt|gt|quot|apos|nbsp);/g, (_, e) => ({amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "})[e])
@@ -94,6 +96,12 @@ export async function fetchWorks(fetcher = fetch) {
     } while (cursor);
   }
   for (const work of unique.values()) work.publisherOrcidConfirmed = await confirmMissingAffiliation(work,fetcher);
+  const deposits = await crossrefRecords([...unique.values()].map(w => doiOf(w.doi)),fetcher);
+  for (const work of unique.values()) {
+    const deposit = deposits.get(doiOf(work.doi));
+    work.details = publicationDetails(work,deposit,Number(work.publication_date?.slice(0,4)));
+    work.depositFound = Boolean(deposit);
+  }
   return [...unique.values()];
 }
 
@@ -102,6 +110,7 @@ export function compactWork(w) {
   const source = location?.source;
   return {id:w.id,doi:w.doi,display_name:w.display_name,type:w.type,publication_date:w.publication_date,
     is_retracted:!!w.is_retracted,biblio:w.biblio,publisherOrcidConfirmed:w.publisherOrcidConfirmed === true,
+    details:w.details,depositFound:w.depositFound,
     primary_location:source ? {source:{type:"journal",display_name:source.display_name,issn_l:source.issn_l,issn:source.issn}} : null,
     authorships:(w.authorships || []).map(a => ({
       raw_author_name:a.raw_author_name || a.author?.display_name,
@@ -116,7 +125,23 @@ export function mergePublications(archive, previous, works, checkedAt) {
   const knownDoi = new Map(), knownTitle = new Map(), knownId = new Map();
   const records = new Map(previous.papers.map(p => [p.number,p]));
   const archived = new Set(archive.map(p => p.number));
-  const dates = {...previous.dates};
+  const dates = {...previous.dates}, details = {...previous.details};
+  const sources = new Map(works.map(work => [shortId(work.id),work]));
+  function saveDetails(paper, number) {
+    const work = sources.get(paper.openalex);
+    const prior = details[number]?.doi === paper.doi ? details[number] : {};
+    const incoming = work.details || publicationDetails(work,null,paper.year);
+    const next = {...prior, ...incoming, doi:paper.doi, year:paper.year};
+    if (prior.year !== paper.year && !incoming.month) delete next.month;
+    // A temporary Crossref outage must not swap a print month for the online
+    // month or lose the publisher's byline, pagination or funding attribution.
+    if (!work.depositFound && prior.publisherVerified && prior.year === paper.year) {
+      Object.assign(next,prior);
+    }
+    if (work.depositFound) next.publisherVerified = true;
+    else if (prior.year !== paper.year) delete next.publisherVerified;
+    details[number] = next;
+  }
   function index(p) {
     const doi = doiOf(p.doi || p.url);
     if (doi) knownDoi.set(doi,p);
@@ -146,17 +171,23 @@ export function mergePublications(archive, previous, works, checkedAt) {
     const found = knownDoi.get(paper.doi) || knownId.get(paper.openalex) || byTitle;
     const old = records.get(found?.number) || found;
     if (old && archived.has(old.number)) {
-      if (paper.year === old.year) dates[old.number] = paper.published;
+      if (paper.year === old.year) {
+        dates[old.number] = paper.published;
+        if (paper.doi && paper.doi === doiOf(old.doi || old.url)) saveDetails(paper,old.number);
+      }
       continue;
     }
     if (!old && paper.status === "retracted") continue;
     if (old && !paper.doi && old.doi) continue;
     const next = {...paper,number:old?.number || String(++number)};
+    saveDetails(paper,next.number);
     if (old?.status === "retracted") next.status = "retracted";
     if (old && JSON.stringify(old) === JSON.stringify(next)) continue;
     records.set(next.number,next);
     index(next);
     if (old) revised++; else added++;
   }
-  return {snapshot:{checkedAt,papers:[...records.values()],dates}, added, revised};
+  const detailsChanged = Object.keys(details).filter(number =>
+    JSON.stringify(details[number]) !== JSON.stringify(previous.details?.[number])).length;
+  return {snapshot:{checkedAt,papers:[...records.values()],dates,details}, added, revised, detailsChanged};
 }

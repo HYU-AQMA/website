@@ -31,7 +31,7 @@
       </header>
       <div class="atlas-board" role="group" aria-label="${ko?"연구 소재 지도":"Research materials atlas"}">
         <div class="atlas-nodes">${nodes}</div>
-        <div class="atlas-focus-portrait" aria-hidden="true"><img alt="" draggable="false"></div>
+        <button type="button" class="atlas-focus-portrait" data-atlas-back inert aria-label="${ko?"전체 소재로 돌아가기":"Return to all materials"}"><img alt="" draggable="false"></button>
         <section class="atlas-detail" id="atlas-detail" aria-labelledby="atlas-detail-title" aria-hidden="true" inert>
           <p class="atlas-material-name"></p><h2 id="atlas-detail-title" tabindex="-1"></h2><p class="atlas-detail-copy"></p>
           <div class="atlas-actions"><button type="button" class="atlas-sim" data-simulation>${ko?"3D 반응 시뮬레이션":"3D reaction simulation"} <span aria-hidden="true">↗</span></button>
@@ -89,6 +89,7 @@
         sim.dataset.simulation=topic.sim;
         sim.dataset.simTopic=active;
       }
+      focusImage.parentElement.inert=!active;
       panel.inert=!active;
       panel.setAttribute("aria-hidden",String(!active));
       browse.inert=!active;
@@ -106,8 +107,8 @@
       onSelect(active);
     }
     function updateHint() {
-      hint.textContent=paused ? (ko?"재생을 누르면 입자를 움직일 수 있습니다.":"Press play to stir the particles.") :
-        active ? (ko?"확대한 소재의 입자를 움직여 보세요.":"Stir the enlarged material to explore its surface.") :
+      hint.textContent=active ? (ko?"소재를 다시 누르면 전체 소재로 돌아갑니다.":"Select the material again to return to the full view.") :
+        paused ? (ko?"재생을 누르면 입자를 움직일 수 있습니다.":"Press play to stir the particles.") :
         (ko?"입자를 움직여 보고 소재를 선택하세요.":"Stir the particles and select a material.");
     }
     function setMotion() {

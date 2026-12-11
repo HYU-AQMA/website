@@ -69,7 +69,9 @@
 .atlas-node:is(:hover,:focus-visible) .atlas-node-title {color:var(--scene-accent);}
 .atlas-node:focus-visible {outline:1px dashed var(--scene-accent);outline-offset:.15rem;border-radius:50%;}
 .atlas-selected .atlas-node {opacity:0;pointer-events:none;}
-.atlas-focus-portrait {position:absolute;left:3%;top:11%;width:43%;height:77%;opacity:0;}
+.atlas-focus-portrait {position:absolute;left:3%;top:11%;width:43%;height:77%;opacity:0;padding:0;border:0;background:none;}
+.atlas-selected .atlas-focus-portrait {pointer-events:auto;cursor:pointer;}
+.atlas-focus-portrait:focus-visible {outline:2px dashed var(--scene-accent);outline-offset:.2rem;border-radius:50%;}
 .atlas-detail {position:absolute;z-index:4;left:52%;width:44%;max-width:38rem;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;}
 .atlas-selected .atlas-focus-portrait,.atlas-selected .atlas-detail {opacity:1;}
 .atlas-selected .atlas-detail {pointer-events:auto;}

@@ -1,7 +1,17 @@
 .metric-slot:not(:empty) { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.35rem .7rem; margin-inline-start:.6rem; color:#7c3aed; font-size:.81rem; font-weight:650; }
 .metric-slot.detail:not(:empty) { display:flex; margin:.8rem 0; font-size:.95rem; }
 .metric-slot [data-mrn-field] { font-weight:450; }
-.archive-sources { display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem 1.3rem; margin:0 0 1.2rem; color:#3c3844; font-size:.92rem; }
+.archive-sources { display:flex; align-items:center; justify-content:space-between; gap:.65rem 1.3rem; margin:0 0 1.2rem; color:#3c3844; font-size:.92rem; }
+.archive-references { display:flex; flex-wrap:wrap; gap:.4rem 1.3rem; align-items:baseline; min-width:0; }
+.archive-sources .archive-excel { margin-inline-start:auto; flex:none; min-height:2.6rem; padding:.52rem 1rem; font-size:.9rem; white-space:nowrap; }
+.archive-excel:disabled { opacity:.55; cursor:default; transform:none; }
+.archive-excel[aria-busy] { cursor:progress; }
+#export-message:not(:empty) { margin:-.45rem 0 1.05rem; text-align:right; font-size:.9rem; }
+@media(max-width:40rem) {
+  .archive-sources { align-items:flex-start; flex-wrap:wrap; gap:.6rem; }
+  .archive-references { flex:1 1 11rem; gap:.5rem; font-size:.87rem; }
+  .archive-sources .archive-excel { padding:.55rem .8rem; min-height:2.75rem; }
+}
 .archive-sources .text-link { font-size:inherit; }
 .manage-metrics-link[hidden] { display:none; }
 .metrics-admin .site-head { position:static; }

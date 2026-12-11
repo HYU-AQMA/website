@@ -27,6 +27,7 @@
       '<circle cx="10.3" cy="10.3" r="6.4"/><path d="m15.2 15.2 5.3 5.3"/>',
     cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>',
     doc: '<path d="M5.5 3h8l4.5 4.5V21h-12zM13 3v5h5M8.5 12h6.5m-6.5 4h5"/>',
+    sheet: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M10 9v12"/>',
     folder: '<path d="M3 7V4h6l2 2h9v2M3 8h18l-2 12H3z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4H4v12h4"/>',
@@ -339,9 +340,8 @@
       .join("");
     return `<nav class="pagination" aria-label="${t("논문 검색 결과 페이지", "Publication result pages")}"><button data-page="${pageNumber - 1}" ${pageNumber === 1 ? "disabled" : ""}>${t("이전", "Previous")}</button>${buttons}<button data-page="${pageNumber + 1}" ${pageNumber === total ? "disabled" : ""}>${t("다음", "Next")}</button></nav>`;
   }
-  function archiveResults() {
-    const matched = filteredPapers(),
-      total = Math.max(1, Math.ceil(matched.length / pageSize));
+  function archiveResults(matched) {
+    const total = Math.max(1, Math.ceil(matched.length / pageSize));
     pub.page = Math.max(1, Math.min(pub.page, total));
     const start = (pub.page - 1) * pageSize,
       end = Math.min(start + pageSize, matched.length);
@@ -355,11 +355,14 @@
   function archive() {
     if(detail==="insights") return `<div class="wrap page">${top(t("대표 연구 성과","Research highlights"),t("AQMA 연구원이 제1저자 또는 공동제1저자로 참여한 논문 다섯 편입니다.","Five papers with an AQMA first or joint first author."))}${archiveTabs(detail)}${window.AQMA_FEATURED.render(lang)}</div>`;
     if(detail==="stats") return `<div class="wrap page">${top(t("5년 통계","Five-year statistics"),t("최근 5개 연도의 논문 수를 비교하고, 연구 주제별로 해당 논문을 찾아보세요.","Compare publication counts across five calendar years and explore the papers by research topic."))}${archiveTabs(detail)}<div id="insight-root"></div></div>`;
+    const matched = filteredPapers();
     const checked = updates.checkedAt ? new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-US", {
       timeZone:"Asia/Seoul",year:"numeric",month:"short",day:"numeric"
     }).format(new Date(updates.checkedAt)) : "";
     return `<div class="wrap page">${top(t("논문 아카이브", "Publication archive"), t(`${oldest}–${newest}년 논문 ${n(papers.length)}편을 제목, 저자, 학술지 또는 연도로 찾을 수 있습니다. 논문 제목과 인용 정보는 원문으로 표시합니다.`, `Search ${n(papers.length)} entries from ${oldest} to ${newest} by title, author, journal or year. Titles and citations retain their original language.`))}
- ${archiveTabs()}<div class="archive-sources">${checked ? `<span>${t("OpenAlex 확인","OpenAlex last checked")} ${esc(checked)}</span>` : ""}${outside("https://scholar.google.com/citations?user=RpkzepcAAAAJ&view_op=list_works&sortby=pubdate",t("김기현 교수 Google Scholar","Professor Kim on Google Scholar"))}</div><div class="filters">${field("pub-q", t("제목·저자·학술지 검색", "Search title, author or journal"), pub.q)}${select("pub-year", t("발표 연도", "Publication year"), [["", t("전체 연도", "All years")], ...years.map((y) => [y, y])], pub.year)}${select(
+ ${archiveTabs()}<div class="archive-sources"><div class="archive-references">${checked ? `<span>${t("OpenAlex 확인","OpenAlex last checked")} ${esc(checked)}</span>` : ""}${outside("https://scholar.google.com/citations?user=RpkzepcAAAAJ&view_op=list_works&sortby=pubdate",t("김기현 교수 Google Scholar","Professor Kim on Google Scholar"))}</div>
+ <button class="btn btn-green archive-excel" type="button" data-pub-excel ${matched.length ? "" : "disabled"} title="${t("검색 결과 전체를 연도별 시트로 저장","Save all matching publications in yearly sheets")}">${icon("sheet")}<span>${t("엑셀 다운로드","Download Excel")}</span></button></div>
+ <p id="export-message" role="status"></p><div class="filters">${field("pub-q", t("제목·저자·학술지 검색", "Search title, author or journal"), pub.q)}${select("pub-year", t("발표 연도", "Publication year"), [["", t("전체 연도", "All years")], ...years.map((y) => [y, y])], pub.year)}${select(
    "pub-sort",
    t("정렬 순서", "Sort order"),
    [
@@ -368,7 +371,46 @@
    ],
    pub.sort,
  )}<button class="clear-button" data-pub-clear>${t("초기화", "Reset")}</button></div>
- <div id="pub-results">${archiveResults()}</div></div>`;
+ <div id="pub-results">${archiveResults(matched)}</div></div>`;
+  }
+  // Keep the workbook code and supplementary records off the landing page.
+  const exportScripts = new Map();
+  function loadExportScript(src) {
+    if (!exportScripts.has(src)) exportScripts.set(src, new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.onload = resolve;
+      script.onerror = () => { exportScripts.delete(src); script.remove(); reject(new Error(src)); };
+      script.src = src;
+      document.head.append(script);
+    }));
+    return exportScripts.get(src);
+  }
+  async function downloadArchive(button) {
+    const rows = filteredPapers();
+    if (!rows.length || button.disabled) return;
+    const label=button.querySelector("span"), normal=label.textContent, locale=lang;
+    const status=document.getElementById("export-message");
+    status.textContent="";
+    button.disabled=true;
+    button.setAttribute("aria-busy","true");
+    label.textContent=t("준비 중…","Preparing…");
+    try {
+      const [ready] = await Promise.all([
+        window.AQMA_METRICS.refresh?.() ?? true,
+        loadExportScript("./data/publication-details.js"),
+        loadExportScript("./publication-export.js")
+      ]);
+      if (!ready) throw new Error("metrics");
+      if (!button.isConnected) return;
+      window.AQMA_EXPORT.download(rows, locale, updates, window.AQMA_PUBLICATION_DETAILS, window.AQMA_METRICS.forPaper);
+      status.textContent=t(`${n(rows.length)}편의 엑셀 파일을 준비했습니다.`,`Excel file ready · ${n(rows.length)} ${rows.length===1?"publication":"publications"}`);
+    } catch {
+      status.textContent=t("엑셀 파일을 만들지 못했습니다. 연결을 확인하고 다시 시도해 주세요.","Could not prepare the workbook. Check your connection and try again.");
+    } finally {
+      button.removeAttribute("aria-busy");
+      label.textContent=normal;
+      if (button.isConnected) button.disabled=!filteredPapers().length;
+    }
   }
   function library() {
     return `<div class="wrap page">${top(t("연구 자료실", "Research resources"), t("연구실에서 사용하는 계산표, 재료 목록과 분석 절차입니다. 파일을 열 때 접근 권한이 있는 한양대 Google 계정으로 로그인하세요.", "Calculation sheets, a materials inventory and an analysis protocol used in the lab. Sign in to an authorized Hanyang Google account to open the original files."))}
@@ -513,7 +555,11 @@
     });
   }
   function updateArchive() {
-    document.getElementById("pub-results").innerHTML = archiveResults();
+    const matched = filteredPapers();
+    document.getElementById("pub-results").innerHTML = archiveResults(matched);
+    const excel = document.querySelector("[data-pub-excel]");
+    excel.disabled = excel.hasAttribute("aria-busy") || !matched.length;
+    document.getElementById("export-message").textContent="";
     storeFilters();
   }
   function updatePeople() {
@@ -704,6 +750,10 @@
       document
         .querySelector("#pub-results .pub-title")
         ?.focus({ preventScroll: true });
+      return;
+    }
+    if (el.hasAttribute("data-pub-excel")) {
+      downloadArchive(el);
       return;
     }
     if (el.hasAttribute("data-pub-clear")) {

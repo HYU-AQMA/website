@@ -12,6 +12,16 @@
 4. 실행 결과에 나온 홈페이지 주소에서 한영 전환, 논문 한 편의 JIF와 3D 시뮬레이션을 확인합니다. 원하는 학교 주소의 사용 가능 여부를 정보인프라팀에서 확인한 뒤, GitHub 저장소의 **Settings → Pages → Custom domain**에 그 주소를 입력합니다. 학교의 한양인 포털 **신청 → 정보인프라 → 도메인 신청**에서 CNAME의 대상을 조직의 `조직이름.github.io`로 신청합니다. 경로명은 넣지 않습니다. 담당 교수 또는 부서 책임자가 결재하고 학교에서 DNS를 등록한 후, Pages에서 인증서 발급 상태와 **Enforce HTTPS**를 확인합니다.
 5. 새 주소와 논문 갱신이 정상인 것을 확인한 뒤 이전 ChatGPT Sites의 주간 갱신 작업을 종료하고 필요에 따라 기존 배포를 내립니다. 그래야 기존 계정에 연결된 운영도 정리됩니다.
 
+## 논문 엑셀 다운로드
+
+논문 아카이브의 **엑셀 다운로드**를 누르면 현재 검색 결과 전체를 연도별 시트로 받습니다. 전체 목록을 받으려면 **초기화**를 먼저 누릅니다. 한·영 화면에 맞춰 열 이름이 바뀌며, 논문 번호와 연도는 홈페이지를 따릅니다. 저자 수를 앞에 표시하고 첫 저자만 굵게 표시합니다.
+
+- 발표월은 해당 연도의 인쇄판, 온라인판, 그 밖의 발행일 순으로 확인합니다. 월이 불분명하면 연도만 표시합니다.
+- 저널 색인은 [2026년 저널 목록](https://www.niic.nsc.ru/phocadownload/publications/2025/JCR_JournalImpactFactor_2026.pdf)의 ISSN을 대조한 값입니다. 색인을 누르면 근거 페이지로 이동합니다. 게재 당시 등재 여부가 필요한 경우 별도 확인해야 합니다. 새 저널은 근거가 확인되면 `public/data/publication-details.js`의 `indexes`에 색인과 쪽 번호를 추가합니다.
+- 지원기관명은 Crossref와 OpenAlex의 공개 등록 정보에서 추렸습니다. 과제번호와 개인명은 제외합니다. 기관이 확인되지 않은 경우 원문 사사를 확인하세요. 미등록 IF·mrnIF는 빈칸입니다. 중복 DOI나 게재 철회 표기가 있는 자료는 실적 제출 전에 확인하세요.
+- 주간 업데이트는 2026년부터의 논문과 엑셀용 서지정보를 `public/data/publication-updates.js`에 저장합니다. 연도별 파일은 내려받을 때 브라우저에서 작성됩니다. 확인된 기존 자료는 `public/data/publication-details.js`에 있습니다.
+- 내보내기 코드를 고치면 저장소 루트의 개발 환경에서 `npm install --no-save --package-lock=false fflate@0.8.2 esbuild@0.25.12` 후 `npx esbuild maintenance/publication-export.mjs --bundle --format=iife --global-name=AQMA_EXPORT --target=es2022 --minify --legal-comments=inline --outfile=public/publication-export.js`로 다시 빌드합니다.
+
 ## 새 논문은 매주, 지표는 매년
 
 **논문**은 매주 월요일 오전 9시(한국시간)로 예약했습니다. GitHub 사정에 따라 실제 실행이 지연될 수 있습니다. OpenAlex에서 김기현 교수의 논문을 조회하고 기존 번호·DOI·제목을 대조한 뒤 한국어·영어 화면의 공통 데이터를 갱신합니다. 저널에 등록된 지표는 자동으로 붙습니다. 조회에 실패하면 이전 배포를 계속 사용합니다. 무료 OpenAlex 키가 있는 경우 저장소의 **Secrets and variables → Actions**에 `OPENALEX_API_KEY`로 추가할 수 있습니다. 유료 OpenAlex 상품을 설정할 필요는 없습니다.

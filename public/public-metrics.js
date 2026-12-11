@@ -17,12 +17,21 @@
       (lang === "ko" ? row.total + "종 중 " + row.rank + "위" : "rank " + row.rank + " of " + row.total) + "</span>");
     return parts.join("");
   }
-  function slot(paper, detail, lang) {
-    if (catalog.unmapped.includes(String(paper.number))) return "";
+  function lookup(paper) {
     const name = normalizeJournal(paper.venue);
-    const keys = journalKeys(paper,catalog.names,catalog.papers[paper.number]);
+    const keys = catalog.unmapped.includes(String(paper.number)) ? [] :
+      journalKeys(paper,catalog.names,catalog.papers[paper.number]);
+    return {name, keys, key:keys.length ? metricKey(keys,name,state) : undefined};
+  }
+  function forPaper(paper) {
+    const {key, keys} = lookup(paper);
+    return {year:state?.year, row:state?.values[key], keys};
+  }
+  function slot(paper, detail, lang) {
+    const {name, keys, key} = lookup(paper);
+    if (catalog.unmapped.includes(String(paper.number))) return "";
     return '<span class="metric-slot' + (detail ? ' detail' : '') + '" data-journal-keys="' + escape(keys.join("|")) +
-      '" data-metric-name="' + escape(name) + '">' + content(metricKey(keys,name,state), detail, lang) + '</span>';
+      '" data-metric-name="' + escape(name) + '">' + content(key, detail, lang) + '</span>';
   }
   function paint() {
     const lang = document.documentElement.lang;
@@ -31,5 +40,5 @@
       element.innerHTML = content(key, element.classList.contains("detail"), lang);
     }
   }
-  window.AQMA_METRICS = { slot, paint };
+  window.AQMA_METRICS = { slot, paint, forPaper };
 })();
